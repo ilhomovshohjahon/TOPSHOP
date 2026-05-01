@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TopBazar — B2B Savdo Platformasi</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --yellow: #F5C518;
+    --yellow-dark: #E0A800;
+    --yellow-light: #FFF8DC;
+    --dark: #1A1A2E;
+    --dark2: #16213E;
+    --gray: #F4F6F9;
+    --gray2: #E8ECF0;
+    --text: #2D3748;
+    --text-light: #718096;
+    --white: #ffffff;
+    --green: #38A169;
+    --red: #E53E3E;
+    --blue: #3182CE;
+    --orange: #DD6B20;
+    --sidebar-w: 240px;
+    --header-h: 64px;
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Inter',sans-serif; background:var(--gray); color:var(--text); overflow-x:hidden; }
+
+  /* ===== PAGES ===== */
+  .page { display:none; min-height:100vh; }
+  .page.active { display:flex; }
+
+  /* ===== AUTH PAGE ===== */
+  #page-auth {
+    background: linear-gradient(135deg, #1A1A2E 0%, #16213E 50%, #0F3460 100%);
+    align-items:center; justify-content:center; flex-direction:column;
+  }
+  .auth-logo { color:var(--yellow); font-family:'Nunito',sans-serif; font-size:2rem; font-weight:900; margin-bottom:2rem; letter-spacing:-1px; }
+  .auth-logo span { color:white; }
+  .auth-card {
+    background:white; border-radius:20px; padding:2.5rem 2rem;
+    width:100%; max-width:400px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .auth-card h2 { font-size:1.5rem; font-weight:800; margin-bottom:0.3rem; color:var(--dark); }
+  .auth-card p { color:var(--text-light); font-size:0.88rem; margin-bottom:1.8rem; }
+  .form-group { margin-bottom:1.2rem; }
+  .form-group label { font-size:0.82rem; font-weight:600; color:var(--text); margin-bottom:0.4rem; display:block; }
+  .form-group input {
+    width:100%; padding:0.75rem 1rem; border:2px solid var(--gray2);
+    border-radius:10px; font-size:0.9rem; transition:border-color 0.2s;
+    font-family:'Inter',sans-serif; outline:none;
+  }
+  .form-group input:focus { border-color:var(--yellow); }
+  .btn-primary {
+    width:100%; padding:0.85rem; background:var(--yellow); border:none;
+    border-radius:10px; font-weight:700; font-size:1rem; cursor:pointer;
+    color:var(--dark); transition:all 0.2s; font-family:'Inter',sans-serif;
+  }
+  .btn-primary:hover { background:var(--yellow-dark); transform:translateY(-1px); box-shadow:0 4px 16px rgba(245,197,24,0.4); }
+  .auth-tabs { display:flex; gap:0; margin-bottom:1.5rem; background:var(--gray); border-radius:10px; padding:4px; }
+  .auth-tab { flex:1; padding:0.6rem; text-align:center; border-radius:8px; cursor:pointer; font-size:0.85rem; font-weight:600; color:var(--text-light); transition:all 0.2s; }
+  .auth-tab.active { background:white; color:var(--dark); box-shadow:var(--shadow); }
+  .auth-divider { text-align:center; color:var(--text-light); font-size:0.8rem; margin:1rem 0; position:relative; }
+  .auth-divider::before, .auth-divider::after { content:''; position:absolute; top:50%; width:42%; height:1px; background:var(--gray2); }
+  .auth-divider::before { left:0; } .auth-divider::after { right:0; }
+
+  /* ===== MAIN LAYOUT ===== */
+  #page-main, #page-catalog, #page-dashboard, #page-chat, #page-courier {
+    flex-direction:column;
+  }
+  .app-layout { display:flex; min-height:100vh; }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    width:var(--sidebar-w); background:var(--dark); min-height:100vh;
+    position:fixed; left:0; top:0; z-index:100; display:flex; flex-direction:column;
+    transition:transform 0.3s;
+  }
+  .sidebar-logo {
+    padding:1.2rem 1.5rem; border-bottom:1px solid rgba(255,255,255,0.08);
+    font-family:'Nunito',sans-serif; font-size:1.5rem; font-weight:900; color:var(--yellow);
+  }
+  .sidebar-logo span { color:white; font-size:0.75rem; font-weight:400; display:block; font-family:'Inter'; margin-top:-4px; }
+  .sidebar-nav { flex:1; padding:1rem 0; }
+  .nav-section { padding:0.5rem 1.5rem; font-size:0.7rem; font-weight:700; color:rgba(255,255,255,0.3); text-transform:uppercase; letter-spacing:1px; margin-top:0.5rem; }
+  .nav-item {
+    display:flex; align-items:center; gap:0.75rem; padding:0.75rem 1.5rem;
+    color:rgba(255,255,255,0.6); cursor:pointer; transition:all 0.2s;
+    font-size:0.88rem; font-weight:500; position:relative;
+  }
+  .nav-item:hover { color:white; background:rgba(255,255,255,0.05); }
+  .nav-item.active { color:var(--yellow); background:rgba(245,197,24,0.1); }
+  .nav-item.active::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--yellow); border-radius:0 3px 3px 0; }
+  .nav-item i { width:18px; text-align:center; font-size:0.95rem; }
+  .nav-badge { margin-left:auto; background:var(--red); color:white; border-radius:20px; padding:2px 7px; font-size:0.7rem; font-weight:700; }
+  .sidebar-footer { padding:1rem 1.5rem; border-top:1px solid rgba(255,255,255,0.08); }
+  .sidebar-user { display:flex; align-items:center; gap:0.75rem; }
+  .user-avatar { width:36px; height:36px; background:var(--yellow); border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.9rem; color:var(--dark); flex-shrink:0; }
+  .user-info { flex:1; min-width:0; }
+  .user-name { font-size:0.82rem; font-weight:600; color:white; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .user-role { font-size:0.72rem; color:rgba(255,255,255,0.4); }
+
+  /* ===== MAIN CONTENT ===== */
+  .main-content { margin-left:var(--sidebar-w); flex:1; display:flex; flex-direction:column; min-height:100vh; }
+
+  /* ===== TOP HEADER ===== */
+  .top-header {
+    height:var(--header-h); background:white; border-bottom:1px solid var(--gray2);
+    display:flex; align-items:center; padding:0 1.5rem; gap:1rem;
+    position:sticky; top:0; z-index:50;
+  }
+  .search-bar {
+    flex:1; max-width:480px; display:flex; align-items:center; gap:0.75rem;
+    background:var(--gray); border-radius:10px; padding:0.6rem 1rem;
+    border:2px solid transparent; transition:border-color 0.2s;
+  }
+  .search-bar:focus-within { border-color:var(--yellow); background:white; }
+  .search-bar i { color:var(--text-light); }
+  .search-bar input { border:none; background:transparent; outline:none; flex:1; font-size:0.88rem; font-family:'Inter',sans-serif; }
+  .header-actions { display:flex; align-items:center; gap:0.5rem; margin-left:auto; }
+  .icon-btn {
+    width:38px; height:38px; border-radius:10px; border:1px solid var(--gray2);
+    background:white; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    color:var(--text-light); transition:all 0.2s; position:relative;
+  }
+  .icon-btn:hover { background:var(--gray); color:var(--text); }
+  .icon-btn .dot { position:absolute; top:6px; right:6px; width:8px; height:8px; background:var(--red); border-radius:50%; border:2px solid white; }
+  .header-avatar { width:36px; height:36px; background:var(--yellow); border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.85rem; color:var(--dark); cursor:pointer; }
+
+  /* ===== PAGE CONTENT ===== */
+  .page-body { padding:1.5rem; flex:1; }
+  .page-title { font-size:1.4rem; font-weight:800; color:var(--dark); margin-bottom:0.25rem; font-family:'Nunito',sans-serif; }
+  .page-sub { font-size:0.85rem; color:var(--text-light); margin-bottom:1.5rem; }
+
+  /* ===== HOME PAGE ===== */
+  .hero-banner {
+    background: linear-gradient(135deg, var(--dark) 0%, #0F3460 100%);
+    border-radius:16px; padding:2.5rem; margin-bottom:1.5rem;
+    position:relative; overflow:hidden; min-height:200px;
+    display:flex; align-items:center;
+  }
+  .hero-banner::before {
+    content:''; position:absolute; right:0; top:0; bottom:0; width:55%;
+    background:url('https://images.unsplash.com/photo-1553413077-190dd305871c?w=800&q=80') center/cover no-repeat;
+    opacity:0.3;
+  }
+  .hero-content { position:relative; z-index:1; max-width:420px; }
+  .hero-badge { display:inline-block; background:var(--yellow); color:var(--dark); padding:4px 12px; border-radius:20px; font-size:0.75rem; font-weight:700; margin-bottom:0.75rem; }
+  .hero-content h1 { font-family:'Nunito',sans-serif; font-size:1.8rem; font-weight:900; color:white; line-height:1.2; margin-bottom:0.75rem; }
+  .hero-content p { color:rgba(255,255,255,0.7); font-size:0.88rem; margin-bottom:1.25rem; }
+  .btn-yellow { display:inline-flex; align-items:center; gap:0.5rem; background:var(--yellow); color:var(--dark); padding:0.7rem 1.5rem; border-radius:10px; font-weight:700; cursor:pointer; border:none; font-family:'Inter',sans-serif; font-size:0.9rem; transition:all 0.2s; }
+  .btn-yellow:hover { background:var(--yellow-dark); transform:translateY(-1px); }
+  .btn-outline { display:inline-flex; align-items:center; gap:0.5rem; background:transparent; color:white; padding:0.7rem 1.5rem; border-radius:10px; font-weight:600; cursor:pointer; border:2px solid rgba(255,255,255,0.3); font-family:'Inter',sans-serif; font-size:0.9rem; transition:all 0.2s; margin-left:0.75rem; }
+  .btn-outline:hover { border-color:white; }
+
+  .section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; }
+  .section-title { font-size:1rem; font-weight:700; color:var(--dark); }
+  .see-all { font-size:0.82rem; color:var(--yellow-dark); font-weight:600; cursor:pointer; }
+  .see-all:hover { text-decoration:underline; }
+
+  /* STATS ROW */
+  .stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:1.5rem; }
+  .stat-card { background:white; border-radius:var(--radius); padding:1.25rem; box-shadow:var(--shadow); }
+  .stat-icon { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; margin-bottom:0.75rem; }
+  .stat-icon.yellow { background:var(--yellow-light); color:var(--yellow-dark); }
+  .stat-icon.green { background:#F0FFF4; color:var(--green); }
+  .stat-icon.blue { background:#EBF8FF; color:var(--blue); }
+  .stat-icon.red { background:#FFF5F5; color:var(--red); }
+  .stat-value { font-size:1.5rem; font-weight:800; font-family:'Nunito',sans-serif; color:var(--dark); }
+  .stat-label { font-size:0.78rem; color:var(--text-light); margin-top:2px; }
+  .stat-change { font-size:0.75rem; font-weight:600; margin-top:4px; }
+  .stat-change.up { color:var(--green); } .stat-change.down { color:var(--red); }
+
+  /* CATEGORIES */
+  .categories-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:0.75rem; margin-bottom:1.5rem; }
+  .cat-card {
+    background:white; border-radius:var(--radius); padding:1rem 0.75rem;
+    text-align:center; cursor:pointer; transition:all 0.2s; box-shadow:var(--shadow);
+    border:2px solid transparent;
+  }
+  .cat-card:hover { border-color:var(--yellow); transform:translateY(-2px); }
+  .cat-card.active { border-color:var(--yellow); background:var(--yellow-light); }
+  .cat-icon { font-size:1.6rem; margin-bottom:0.5rem; }
+  .cat-name { font-size:0.75rem; font-weight:600; color:var(--text); }
+  .cat-count { font-size:0.68rem; color:var(--text-light); margin-top:2px; }
+
+  /* PRODUCTS GRID */
+  .products-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:1.5rem; }
+  .product-card {
+    background:white; border-radius:var(--radius); overflow:hidden;
+    box-shadow:var(--shadow); cursor:pointer; transition:all 0.2s;
+  }
+  .product-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-lg); }
+  .product-img { height:150px; overflow:hidden; position:relative; }
+  .product-img img { width:100%; height:100%; object-fit:cover; transition:transform 0.3s; }
+  .product-card:hover .product-img img { transform:scale(1.05); }
+  .product-badge { position:absolute; top:8px; left:8px; background:var(--yellow); color:var(--dark); padding:2px 8px; border-radius:20px; font-size:0.68rem; font-weight:700; }
+  .product-badge.new { background:var(--green); color:white; }
+  .product-badge.hot { background:var(--red); color:white; }
+  .product-info { padding:0.875rem; }
+  .product-name { font-size:0.88rem; font-weight:600; color:var(--dark); margin-bottom:4px; }
+  .product-company { font-size:0.75rem; color:var(--text-light); margin-bottom:0.5rem; }
+  .product-price { font-size:1rem; font-weight:800; color:var(--dark); font-family:'Nunito',sans-serif; }
+  .product-price span { font-size:0.75rem; font-weight:400; color:var(--text-light); }
+  .product-footer { display:flex; align-items:center; justify-content:space-between; margin-top:0.5rem; }
+  .product-moq { font-size:0.72rem; color:var(--text-light); }
+  .add-to-cart { width:30px; height:30px; background:var(--yellow); border:none; border-radius:8px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--dark); transition:all 0.2s; }
+  .add-to-cart:hover { background:var(--yellow-dark); }
+
+  /* CATALOG FILTERS */
+  .catalog-layout { display:flex; gap:1.5rem; }
+  .filter-sidebar { width:240px; flex-shrink:0; }
+  .filter-card { background:white; border-radius:var(--radius); padding:1.25rem; box-shadow:var(--shadow); margin-bottom:1rem; }
+  .filter-title { font-size:0.88rem; font-weight:700; margin-bottom:1rem; color:var(--dark); }
+  .filter-option { display:flex; align-items:center; gap:0.6rem; margin-bottom:0.6rem; cursor:pointer; }
+  .filter-option input[type=checkbox] { accent-color:var(--yellow); width:15px; height:15px; }
+  .filter-option label { font-size:0.82rem; color:var(--text); cursor:pointer; flex:1; }
+  .filter-option .count { font-size:0.72rem; color:var(--text-light); }
+  .price-range { display:flex; gap:0.5rem; align-items:center; }
+  .price-input { flex:1; padding:0.5rem; border:1.5px solid var(--gray2); border-radius:8px; font-size:0.82rem; outline:none; font-family:'Inter',sans-serif; }
+  .price-input:focus { border-color:var(--yellow); }
+  .catalog-products { flex:1; }
+  .catalog-toolbar { display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem; background:white; padding:0.75rem 1rem; border-radius:var(--radius); box-shadow:var(--shadow); }
+  .catalog-toolbar select { border:1.5px solid var(--gray2); border-radius:8px; padding:0.45rem 0.75rem; font-size:0.82rem; outline:none; font-family:'Inter',sans-serif; cursor:pointer; }
+  .catalog-toolbar select:focus { border-color:var(--yellow); }
+  .view-toggle { display:flex; gap:4px; margin-left:auto; }
+  .view-btn { width:32px; height:32px; border:1.5px solid var(--gray2); border-radius:8px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text-light); transition:all 0.2s; }
+  .view-btn.active { background:var(--yellow); border-color:var(--yellow); color:var(--dark); }
+  .result-count { font-size:0.82rem; color:var(--text-light); }
+
+  /* ===== DASHBOARD ===== */
+  .dashboard-grid { display:grid; grid-template-columns:2fr 1fr; gap:1.5rem; }
+  .chart-card { background:white; border-radius:var(--radius); padding:1.25rem; box-shadow:var(--shadow); }
+  .chart-title { font-size:0.9rem; font-weight:700; margin-bottom:1rem; color:var(--dark); }
+  .chart-container { height:220px; display:flex; align-items:flex-end; gap:8px; padding-top:1rem; }
+  .bar-group { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .bar { width:100%; background:var(--yellow); border-radius:4px 4px 0 0; transition:height 0.5s ease; cursor:pointer; position:relative; }
+  .bar:hover { background:var(--yellow-dark); }
+  .bar-label { font-size:0.68rem; color:var(--text-light); white-space:nowrap; }
+  .bar-val { font-size:0.68rem; font-weight:600; color:var(--dark); }
+
+  .orders-table { width:100%; border-collapse:collapse; }
+  .orders-table th { text-align:left; padding:0.6rem 0.75rem; font-size:0.75rem; font-weight:600; color:var(--text-light); background:var(--gray); }
+  .orders-table td { padding:0.75rem; font-size:0.82rem; border-bottom:1px solid var(--gray2); }
+  .orders-table tr:last-child td { border-bottom:none; }
+  .orders-table tr:hover td { background:var(--gray); }
+  .status-badge { display:inline-flex; align-items:center; gap:4px; padding:3px 10px; border-radius:20px; font-size:0.72rem; font-weight:600; }
+  .status-badge.delivered { background:#F0FFF4; color:var(--green); }
+  .status-badge.pending { background:#FFFAF0; color:var(--orange); }
+  .status-badge.processing { background:#EBF8FF; color:var(--blue); }
+  .status-badge.cancelled { background:#FFF5F5; color:var(--red); }
+
+  /* PIE CHART */
+  .donut-chart { position:relative; width:120px; height:120px; margin:0 auto 1rem; }
+  .donut-chart svg { transform:rotate(-90deg); }
+  .donut-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; }
+  .donut-center .value { font-size:1.2rem; font-weight:800; font-family:'Nunito',sans-serif; color:var(--dark); }
+  .donut-center .label { font-size:0.65rem; color:var(--text-light); }
+  .legend-item { display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem; font-size:0.78rem; }
+  .legend-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+
+  /* ===== CHAT ===== */
+  .chat-layout { display:flex; height:calc(100vh - var(--header-h) - 3rem); background:white; border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; }
+  .chat-list { width:300px; border-right:1px solid var(--gray2); display:flex; flex-direction:column; }
+  .chat-list-header { padding:1rem; border-bottom:1px solid var(--gray2); }
+  .chat-list-header h3 { font-size:1rem; font-weight:700; margin-bottom:0.75rem; }
+  .chat-search { display:flex; align-items:center; gap:0.5rem; background:var(--gray); border-radius:8px; padding:0.5rem 0.75rem; }
+  .chat-search input { border:none; background:transparent; outline:none; font-size:0.82rem; flex:1; font-family:'Inter',sans-serif; }
+  .chat-items { flex:1; overflow-y:auto; }
+  .chat-item { display:flex; align-items:center; gap:0.75rem; padding:0.875rem 1rem; cursor:pointer; transition:background 0.15s; border-bottom:1px solid var(--gray2); }
+  .chat-item:hover { background:var(--gray); }
+  .chat-item.active { background:var(--yellow-light); }
+  .chat-avatar { width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.9rem; flex-shrink:0; color:white; }
+  .chat-info { flex:1; min-width:0; }
+  .chat-name { font-size:0.85rem; font-weight:600; color:var(--dark); }
+  .chat-preview { font-size:0.75rem; color:var(--text-light); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
+  .chat-meta { text-align:right; }
+  .chat-time { font-size:0.68rem; color:var(--text-light); }
+  .chat-unread { background:var(--yellow); color:var(--dark); border-radius:20px; padding:1px 7px; font-size:0.68rem; font-weight:700; margin-top:4px; display:inline-block; }
+  .chat-window { flex:1; display:flex; flex-direction:column; }
+  .chat-window-header { padding:1rem 1.25rem; border-bottom:1px solid var(--gray2); display:flex; align-items:center; gap:0.75rem; }
+  .chat-window-header .status { width:10px; height:10px; background:var(--green); border-radius:50%; }
+  .messages-area { flex:1; overflow-y:auto; padding:1.25rem; display:flex; flex-direction:column; gap:1rem; }
+  .msg { display:flex; gap:0.75rem; max-width:70%; }
+  .msg.mine { flex-direction:row-reverse; margin-left:auto; }
+  .msg-avatar { width:32px; height:32px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:700; color:white; }
+  .msg-bubble { padding:0.75rem 1rem; border-radius:12px; font-size:0.85rem; line-height:1.5; }
+  .msg-bubble { background:var(--gray); color:var(--text); border-radius:4px 12px 12px 12px; }
+  .msg.mine .msg-bubble { background:var(--yellow); color:var(--dark); border-radius:12px 4px 12px 12px; }
+  .msg-time { font-size:0.68rem; color:var(--text-light); margin-top:4px; }
+  .msg.mine .msg-time { text-align:right; }
+  .chat-input-area { padding:1rem 1.25rem; border-top:1px solid var(--gray2); display:flex; gap:0.75rem; align-items:center; }
+  .chat-input { flex:1; padding:0.75rem 1rem; border:2px solid var(--gray2); border-radius:12px; font-size:0.88rem; outline:none; font-family:'Inter',sans-serif; transition:border-color 0.2s; }
+  .chat-input:focus { border-color:var(--yellow); }
+  .send-btn { width:44px; height:44px; background:var(--yellow); border:none; border-radius:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--dark); transition:all 0.2s; }
+  .send-btn:hover { background:var(--yellow-dark); }
+
+  /* ===== COURIER PAGE ===== */
+  .courier-layout { display:grid; grid-template-columns:350px 1fr; gap:1.5rem; height:calc(100vh - var(--header-h) - 3rem); }
+  .courier-panel { display:flex; flex-direction:column; gap:1rem; overflow-y:auto; }
+  .delivery-card { background:white; border-radius:var(--radius); padding:1.125rem; box-shadow:var(--shadow); border-left:4px solid var(--yellow); cursor:pointer; transition:all 0.2s; }
+  .delivery-card:hover { box-shadow:var(--shadow-lg); }
+  .delivery-card.urgent { border-left-color:var(--red); }
+  .delivery-card.done { border-left-color:var(--green); opacity:0.7; }
+  .delivery-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:0.75rem; }
+  .delivery-id { font-size:0.8rem; font-weight:700; color:var(--dark); }
+  .delivery-addr { font-size:0.8rem; color:var(--text-light); display:flex; align-items:center; gap:4px; margin-bottom:4px; }
+  .delivery-info { display:flex; gap:1rem; margin-top:0.75rem; }
+  .delivery-stat { font-size:0.75rem; color:var(--text-light); display:flex; align-items:center; gap:4px; }
+  .map-container { background:white; border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; position:relative; }
+  .map-placeholder { width:100%; height:100%; background:linear-gradient(135deg,#e8f5e9 0%,#f1f8e9 50%,#e3f2fd 100%); display:flex; align-items:center; justify-content:center; flex-direction:column; position:relative; }
+  .map-grid { position:absolute; inset:0; background-image:linear-gradient(rgba(0,0,0,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.05) 1px,transparent 1px); background-size:40px 40px; }
+  .map-road-h { position:absolute; height:8px; background:rgba(255,255,255,0.8); border-radius:4px; }
+  .map-road-v { position:absolute; width:8px; background:rgba(255,255,255,0.8); border-radius:4px; }
+  .map-pin { position:absolute; display:flex; flex-direction:column; align-items:center; cursor:pointer; }
+  .map-pin .pin-icon { width:36px; height:36px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+  .map-pin .pin-icon i { transform:rotate(45deg); font-size:0.9rem; }
+  .map-pin .pin-label { background:white; padding:3px 8px; border-radius:6px; font-size:0.68rem; font-weight:600; margin-top:4px; box-shadow:var(--shadow); white-space:nowrap; }
+  .courier-icon { position:absolute; width:44px; height:44px; background:var(--yellow); border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 16px rgba(245,197,24,0.5); animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(245,197,24,0.4)} 50%{box-shadow:0 0 0 12px rgba(245,197,24,0)} }
+
+  /* ===== NOTIFICATION TOAST ===== */
+  .toast { position:fixed; top:1rem; right:1rem; background:var(--dark); color:white; padding:0.875rem 1.25rem; border-radius:12px; font-size:0.85rem; z-index:9999; display:flex; align-items:center; gap:0.75rem; transform:translateX(120%); transition:transform 0.3s; box-shadow:var(--shadow-lg); max-width:300px; }
+  .toast.show { transform:translateX(0); }
+  .toast-icon { width:32px; height:32px; background:var(--yellow); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--dark); flex-shrink:0; }
+
+  /* ===== BREADCRUMB ===== */
+  .breadcrumb { display:flex; align-items:center; gap:0.5rem; margin-bottom:1rem; font-size:0.8rem; }
+  .breadcrumb a { color:var(--text-light); cursor:pointer; }
+  .breadcrumb a:hover { color:var(--yellow-dark); }
+  .breadcrumb .sep { color:var(--gray2); }
+  .breadcrumb .current { color:var(--dark); font-weight:600; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:200; display:none; align-items:center; justify-content:center; }
+  .modal-overlay.open { display:flex; }
+  .modal { background:white; border-radius:20px; padding:2rem; max-width:480px; width:90%; box-shadow:var(--shadow-lg); animation:modalIn 0.3s ease; }
+  @keyframes modalIn { from{opacity:0;transform:scale(0.9)} to{opacity:1;transform:scale(1)} }
+  .modal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; }
+  .modal-header h3 { font-size:1.1rem; font-weight:700; }
+  .modal-close { width:32px; height:32px; border-radius:8px; border:none; background:var(--gray); cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--text-light); }
+  .modal-close:hover { background:var(--gray2); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width:5px; height:5px; }
+  ::-webkit-scrollbar-track { background:var(--gray); }
+  ::-webkit-scrollbar-thumb { background:var(--gray2); border-radius:3px; }
+  ::-webkit-scrollbar-thumb:hover { background:#CBD5E0; }
+
+  /* UTILS */
+  .flex { display:flex; } .items-center { align-items:center; } .gap-1 { gap:0.5rem; } .gap-2 { gap:1rem; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .mt-1 { margin-top:0.5rem; } .mt-2 { margin-top:1rem; } .mb-1 { margin-bottom:0.5rem; } .mb-2 { margin-bottom:1rem; }
+  .text-sm { font-size:0.82rem; } .text-xs { font-size:0.72rem; } .text-muted { color:var(--text-light); }
+  .fw-bold { font-weight:700; } .fw-600 { font-weight:600; }
+  .w-full { width:100%; }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-icon"><i class="fas fa-check"></i></div>
+  <div id="toast-msg">Muvaffaqiyatli!</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">Mahsulot</h3>
+      <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ==================== AUTH PAGE ==================== -->
+<div class="page active" id="page-auth" style="align-items:center;justify-content:center;flex-direction:column;">
+  <div class="auth-logo">TOP<span>BAZAR</span></div>
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="setAuthTab('login',this)">Kirish</div>
+      <div class="auth-tab" onclick="setAuthTab('register',this)">Ro'yxatdan o'tish</div>
+    </div>
+    <div id="auth-login">
+      <h2>Xush kelibsiz! 👋</h2>
+      <p>Hisobingizga kiring</p>
+      <div class="form-group">
+        <label>Telefon / Email</label>
+        <input type="text" placeholder="+998 90 123 45 67" id="auth-phone">
+      </div>
+      <div class="form-group">
+        <label>Parol</label>
+        <input type="password" placeholder="••••••••" id="auth-pass">
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Kirish</button>
+      <div class="auth-divider" style="margin-top:1rem">yoki</div>
+      <div style="display:flex;gap:0.5rem;margin-top:1rem;">
+        <button style="flex:1;padding:0.6rem;border:1.5px solid #e2e8f0;border-radius:10px;cursor:pointer;background:white;font-size:0.82rem;display:flex;align-items:center;justify-content:center;gap:6px;font-family:Inter,sans-serif;" onclick="doLogin()">
+          <span style="color:#4285F4;font-weight:700">G</span> Google
+        </button>
+        <button style="flex:1;padding:0.6rem;border:1.5px solid #e2e8f0;border-radius:10px;cursor:pointer;background:white;font-size:0.82rem;display:flex;align-items:center;justify-content:center;gap:6px;font-family:Inter,sans-serif;" onclick="doLogin()">
+          <i class="fab fa-telegram" style="color:#229ED9"></i> Telegram
+        </button>
+      </div>
+    </div>
+    <div id="auth-register" style="display:none">
+      <h2>Hisob yarating 🚀</h2>
+      <p>B2B platformasiga qo'shiling</p>
+      <div class="grid-2">
+        <div class="form-group"><label>Ism</label><input type="text" placeholder="John"></div>
+        <div class="form-group"><label>Familiya</label><input type="text" placeholder="Doe"></div>
+      </div>
+      <div class="form-group"><label>Kompaniya nomi</label><input type="text" placeholder="Mening Kompaniyam LLC"></div>
+      <div class="form-group"><label>Telefon</label><input type="text" placeholder="+998 90 000 00 00"></div>
+      <div class="form-group"><label>Parol</label><input type="password" placeholder="••••••••"></div>
+      <div class="form-group">
+        <label>Kompaniya turi</label>
+        <select style="width:100%;padding:0.75rem;border:2px solid #e2e8f0;border-radius:10px;font-size:0.9rem;outline:none;font-family:Inter,sans-serif;">
+          <option>Ishlab chiqaruvchi</option>
+          <option>Distribyutor</option>
+          <option>Chakana sotuvchi</option>
+          <option>Importyor</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Ro'yxatdan o'tish</button>
+    </div>
+  </div>
+  <p style="color:rgba(255,255,255,0.4);font-size:0.78rem;margin-top:1.5rem;">© 2024 TopBazar. Barcha huquqlar himoyalangan.</p>
+</div>
+
+<!-- ==================== MAIN LAYOUT (shared sidebar + header) ==================== -->
+<div id="app" style="display:none;">
+<div class="app-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">TOP<span>B2B savdo platformasi</span></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Asosiy</div>
+      <div class="nav-item active" onclick="navigate('home',this)"><i class="fas fa-home"></i> Bosh sahifa</div>
+      <div class="nav-item" onclick="navigate('catalog',this)"><i class="fas fa-th-large"></i> Katalog</div>
+      <div class="nav-item" onclick="navigate('dashboard',this)"><i class="fas fa-chart-bar"></i> Dashboard</div>
+
+      <div class="nav-section">Savdo</div>
+      <div class="nav-item" onclick="navigate('orders',this)"><i class="fas fa-shopping-cart"></i> Buyurtmalar <span class="nav-badge">12</span></div>
+      <div class="nav-item" onclick="navigate('chat',this)"><i class="fas fa-comments"></i> Xabarlar <span class="nav-badge">5</span></div>
+      <div class="nav-item" onclick="navigate('courier',this)"><i class="fas fa-truck"></i> Kuryer paneli</div>
+
+      <div class="nav-section">Boshqaruv</div>
+      <div class="nav-item" onclick="showToast('Tez kunda...')"><i class="fas fa-box"></i> Mahsulotlarim</div>
+      <div class="nav-item" onclick="showToast('Tez kunda...')"><i class="fas fa-users"></i> Mijozlar</div>
+      <div class="nav-item" onclick="showToast('Tez kunda...')"><i class="fas fa-file-invoice"></i> Hisob-kitob</div>
+      <div class="nav-item" onclick="showToast('Tez kunda...')"><i class="fas fa-cog"></i> Sozlamalar</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar">AK</div>
+        <div class="user-info">
+          <div class="user-name">Alisher Karimov</div>
+          <div class="user-role">Premium kompaniya</div>
+        </div>
+        <i class="fas fa-ellipsis-v" style="color:rgba(255,255,255,0.3);cursor:pointer;" onclick="doLogout()"></i>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <!-- TOP HEADER -->
+    <header class="top-header">
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Mahsulot, kompaniya yoki kategoriya qidiring..." id="global-search" oninput="handleSearch(this.value)">
+      </div>
+      <div class="header-actions">
+        <div class="icon-btn" onclick="showToast('Bildirishnomalar')"><i class="fas fa-bell"></i><span class="dot"></span></div>
+        <div class="icon-btn" onclick="navigate('chat',document.querySelector('.nav-item:nth-child(7)'))"><i class="fas fa-comment-dots"></i></div>
+        <div class="icon-btn" onclick="showToast('Savatcha: 3 mahsulot')"><i class="fas fa-shopping-bag"></i></div>
+        <div class="header-avatar" onclick="showToast('Profil sahifasi')">AK</div>
+      </div>
+    </header>
+
+    <!-- PAGES CONTAINER -->
+    <div class="page-body">
+
+      <!-- HOME PAGE -->
+      <div id="view-home">
+        <div class="hero-banner">
+          <div class="hero-content">
+            <div class="hero-badge">🔥 Yangi imkoniyat</div>
+            <h1>Biznesingizni yangi bosqichga olib chiqing</h1>
+            <p>10,000+ ta mahsulot, 500+ ta ishonchli yetkazib beruvchi. B2B savdoni osonlashtiring.</p>
+            <button class="btn-yellow" onclick="navigate('catalog',document.querySelectorAll('.nav-item')[1])"><i class="fas fa-search"></i> Katalogni ko'rish</button>
+            <button class="btn-outline" onclick="showProductModal()"><i class="fas fa-play-circle"></i> Demo</button>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-icon yellow"><i class="fas fa-shopping-cart"></i></div>
+            <div class="stat-value">1,284</div>
+            <div class="stat-label">Jami buyurtmalar</div>
+            <div class="stat-change up">↑ 12.5% bu oy</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-dollar-sign"></i></div>
+            <div class="stat-value">₾ 84.2M</div>
+            <div class="stat-label">Jami savdo</div>
+            <div class="stat-change up">↑ 8.3% bu oy</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+            <div class="stat-value">342</div>
+            <div class="stat-label">Faol mijozlar</div>
+            <div class="stat-change up">↑ 5.1% bu oy</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon red"><i class="fas fa-truck"></i></div>
+            <div class="stat-value">28</div>
+            <div class="stat-label">Yetkazilmoqda</div>
+            <div class="stat-change down">↓ 2.4% bu oy</div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <div class="section-title">Asosiy Kategoriyalar</div>
+          <div class="see-all" onclick="navigate('catalog',document.querySelectorAll('.nav-item')[1])">Barchasini ko'rish →</div>
+        </div>
+        <div class="categories-grid">
+          <div class="cat-card active" onclick="filterCat('oziq')"><div class="cat-icon">🍞</div><div class="cat-name">Oziq-ovqat</div><div class="cat-count">1,240 ta</div></div>
+          <div class="cat-card" onclick="filterCat('qurilish')"><div class="cat-icon">🏗️</div><div class="cat-name">Qurilish</div><div class="cat-count">856 ta</div></div>
+          <div class="cat-card" onclick="filterCat('kimyo')"><div class="cat-icon">🧪</div><div class="cat-name">Kimyo</div><div class="cat-count">432 ta</div></div>
+          <div class="cat-card" onclick="filterCat('elektronika')"><div class="cat-icon">💻</div><div class="cat-name">Elektronika</div><div class="cat-count">678 ta</div></div>
+          <div class="cat-card" onclick="filterCat('tekstil')"><div class="cat-icon">👗</div><div class="cat-name">Tekstil</div><div class="cat-count">924 ta</div></div>
+          <div class="cat-card" onclick="filterCat('qishloq')"><div class="cat-icon">🌾</div><div class="cat-name">Qishloq xo'jaligi</div><div class="cat-count">512 ta</div></div>
+        </div>
+
+        <div class="section-header">
+          <div class="section-title">Ko'p sotiladigan mahsulotlar</div>
+          <div class="see-all" onclick="navigate('catalog',document.querySelectorAll('.nav-item')[1])">Barchasini ko'rish →</div>
+        </div>
+        <div class="products-grid" id="home-products"></div>
+
+        <div style="background:linear-gradient(135deg,#F5C518,#E0A800);border-radius:16px;padding:2rem;display:flex;align-items:center;justify-content:space-between;margin-top:0.5rem;">
+          <div>
+            <div style="font-size:0.8rem;font-weight:700;color:rgba(26,26,46,0.7);margin-bottom:0.5rem;">PREMIUM TAKLIF</div>
+            <h3 style="font-family:Nunito,sans-serif;font-size:1.3rem;font-weight:900;color:var(--dark);margin-bottom:0.5rem;">Reklamangizni joylang</h3>
+            <p style="font-size:0.85rem;color:rgba(26,26,46,0.7);">10,000+ B2B xaridorga mahsulotingizni ko'rsating</p>
+          </div>
+          <button class="btn-primary" style="white-space:nowrap;background:var(--dark);color:white;" onclick="showToast('Reklama bo\'limiga o\'tilmoqda...')">Boshlash →</button>
+        </div>
+      </div>
+
+      <!-- CATALOG PAGE -->
+      <div id="view-catalog" style="display:none;">
+        <div class="breadcrumb"><a onclick="navigate('home',document.querySelectorAll('.nav-item')[0])">Bosh sahifa</a><span class="sep">/</span><span class="current">Katalog</span></div>
+        <h1 class="page-title">Mahsulotlar Katalogi</h1>
+        <p class="page-sub">10,000+ ta mahsulot, 500+ ta yetkazib beruvchi</p>
+        <div class="catalog-layout">
+          <div class="filter-sidebar">
+            <div class="filter-card">
+              <div class="filter-title">Kategoriya</div>
+              <div class="filter-option"><input type="checkbox" checked id="cat1"><label for="cat1">Oziq-ovqat</label><span class="count">1,240</span></div>
+              <div class="filter-option"><input type="checkbox" id="cat2"><label for="cat2">Qurilish</label><span class="count">856</span></div>
+              <div class="filter-option"><input type="checkbox" id="cat3"><label for="cat3">Kimyo</label><span class="count">432</span></div>
+              <div class="filter-option"><input type="checkbox" id="cat4"><label for="cat4">Elektronika</label><span class="count">678</span></div>
+              <div class="filter-option"><input type="checkbox" id="cat5"><label for="cat5">Tekstil</label><span class="count">924</span></div>
+            </div>
+            <div class="filter-card">
+              <div class="filter-title">Narx diapazoni (so'm)</div>
+              <div class="price-range">
+                <input type="number" class="price-input" placeholder="Min" value="0">
+                <span style="color:var(--text-light)">—</span>
+                <input type="number" class="price-input" placeholder="Max" value="5000000">
+              </div>
+              <input type="range" style="width:100%;margin-top:0.75rem;accent-color:var(--yellow)" min="0" max="5000000" value="2500000">
+            </div>
+            <div class="filter-card">
+              <div class="filter-title">Yetkazib beruvchi</div>
+              <div class="filter-option"><input type="checkbox" checked id="s1"><label for="s1">TashkentFood LLC</label><span class="count">120</span></div>
+              <div class="filter-option"><input type="checkbox" id="s2"><label for="s2">UzBuild Group</label><span class="count">89</span></div>
+              <div class="filter-option"><input type="checkbox" id="s3"><label for="s3">AgroUz</label><span class="count">64</span></div>
+              <div class="filter-option"><input type="checkbox" id="s4"><label for="s4">ChemPro</label><span class="count">47</span></div>
+            </div>
+            <div class="filter-card">
+              <div class="filter-title">Reyting</div>
+              <div class="filter-option"><input type="checkbox" id="r1"><label for="r1">⭐⭐⭐⭐⭐ (5)</label><span class="count">234</span></div>
+              <div class="filter-option"><input type="checkbox" id="r2"><label for="r2">⭐⭐⭐⭐ (4+)</label><span class="count">678</span></div>
+              <div class="filter-option"><input type="checkbox" id="r3"><label for="r3">⭐⭐⭐ (3+)</label><span class="count">1.2k</span></div>
+            </div>
+            <button class="btn-yellow" style="width:100%;" onclick="showToast('Filtr qo\'llanildi')"><i class="fas fa-filter"></i> Filtrlash</button>
+          </div>
+          <div class="catalog-products">
+            <div class="catalog-toolbar">
+              <span class="result-count text-muted text-sm">2,640 ta mahsulot topildi</span>
+              <select onchange="showToast('Saralash qo\'llanildi')">
+                <option>Eng mashhur</option>
+                <option>Narz: past → yuqori</option>
+                <option>Narz: yuqori → past</option>
+                <option>Yangi qo'shilganlar</option>
+                <option>Reyting bo'yicha</option>
+              </select>
+              <div class="view-toggle">
+                <div class="view-btn active" onclick="setView('grid',this)"><i class="fas fa-th"></i></div>
+                <div class="view-btn" onclick="setView('list',this)"><i class="fas fa-list"></i></div>
+              </div>
+            </div>
+            <div class="products-grid" id="catalog-products"></div>
+            <div style="display:flex;justify-content:center;gap:0.5rem;margin-top:1.5rem;">
+              <button style="padding:0.5rem 0.75rem;border:1.5px solid var(--gray2);border-radius:8px;cursor:pointer;background:white;font-family:Inter,sans-serif;" onclick="showToast('Oldingi sahifa')">←</button>
+              <button style="padding:0.5rem 0.875rem;border:none;border-radius:8px;cursor:pointer;background:var(--yellow);font-weight:700;font-family:Inter,sans-serif;">1</button>
+              <button style="padding:0.5rem 0.875rem;border:1.5px solid var(--gray2);border-radius:8px;cursor:pointer;background:white;font-family:Inter,sans-serif;" onclick="showToast('2-sahifa')">2</button>
+              <button style="padding:0.5rem 0.875rem;border:1.5px solid var(--gray2);border-radius:8px;cursor:pointer;background:white;font-family:Inter,sans-serif;" onclick="showToast('3-sahifa')">3</button>
+              <span style="padding:0.5rem;color:var(--text-light)">...</span>
+              <button style="padding:0.5rem 0.875rem;border:1.5px solid var(--gray2);border-radius:8px;cursor:pointer;background:white;font-family:Inter,sans-serif;" onclick="showToast('Son sahifa')">24</button>
+              <button style="padding:0.5rem 0.75rem;border:1.5px solid var(--gray2);border-radius:8px;cursor:pointer;background:white;font-family:Inter,sans-serif;" onclick="showToast('Keyingi sahifa')">→</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DASHBOARD PAGE -->
+      <div id="view-dashboard" style="display:none;">
+        <h1 class="page-title">Xush kelibsiz, Alisher! 👋</h1>
+        <p class="page-sub">Bugungi statistika va ko'rsatkichlar</p>
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-icon yellow"><i class="fas fa-shopping-cart"></i></div>
+            <div class="stat-value">1,284</div>
+            <div class="stat-label">Jami buyurtmalar</div>
+            <div class="stat-change up">↑ 12.5%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-dollar-sign"></i></div>
+            <div class="stat-value">84.2M</div>
+            <div class="stat-label">Daromad (so'm)</div>
+            <div class="stat-change up">↑ 8.3%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+            <div class="stat-value">342</div>
+            <div class="stat-label">Faol mijozlar</div>
+            <div class="stat-change up">↑ 5.1%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon red"><i class="fas fa-star"></i></div>
+            <div class="stat-value">4.8</div>
+            <div class="stat-label">O'rtacha reyting</div>
+            <div class="stat-change up">↑ 0.3</div>
+          </div>
+        </div>
+        <div class="dashboard-grid">
+          <div>
+            <div class="chart-card mb-2">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+                <div class="chart-title">Oylik savdo hajmi</div>
+                <select style="border:1.5px solid var(--gray2);border-radius:8px;padding:0.35rem 0.75rem;font-size:0.8rem;outline:none;font-family:Inter,sans-serif;">
+                  <option>2024</option><option>2023</option>
+                </select>
+              </div>
+              <div class="chart-container" id="bar-chart"></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title">So'nggi buyurtmalar</div>
+              <table class="orders-table">
+                <thead><tr><th>#ID</th><th>Mijoz</th><th>Mahsulot</th><th>Summa</th><th>Holat</th></tr></thead>
+                <tbody>
+                  <tr><td>#10284</td><td>Mirzo Food</td><td>Un (50kg)</td><td>2,500,000</td><td><span class="status-badge delivered">✓ Yetkazildi</span></td></tr>
+                  <tr><td>#10283</td><td>BuildPro</td><td>Tsement</td><td>8,400,000</td><td><span class="status-badge pending">⏳ Kutilmoqda</span></td></tr>
+                  <tr><td>#10282</td><td>Sarvar LLC</td><td>Shakar (1t)</td><td>5,200,000</td><td><span class="status-badge processing">⚙ Jarayonda</span></td></tr>
+                  <tr><td>#10281</td><td>Tex Trade</td><td>Mato (500m)</td><td>12,000,000</td><td><span class="status-badge delivered">✓ Yetkazildi</span></td></tr>
+                  <tr><td>#10280</td><td>AgroFarm</td><td>O'g'it</td><td>3,800,000</td><td><span class="status-badge cancelled">✗ Bekor</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:1rem;">
+            <div class="chart-card">
+              <div class="chart-title">Kategoriya bo'yicha</div>
+              <div class="donut-chart">
+                <svg width="120" height="120" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="45" fill="none" stroke="#F5C518" stroke-width="20" stroke-dasharray="113 170" stroke-dashoffset="0"/>
+                  <circle cx="60" cy="60" r="45" fill="none" stroke="#3182CE" stroke-width="20" stroke-dasharray="68 215" stroke-dashoffset="-113"/>
+                  <circle cx="60" cy="60" r="45" fill="none" stroke="#38A169" stroke-width="20" stroke-dasharray="51 232" stroke-dashoffset="-181"/>
+                  <circle cx="60" cy="60" r="45" fill="none" stroke="#DD6B20" stroke-width="20" stroke-dasharray="51 232" stroke-dashoffset="-232"/>
+                </svg>
+                <div class="donut-center"><div class="value">100%</div><div class="label">Jami</div></div>
+              </div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--yellow)"></div><span class="text-sm">Oziq-ovqat — 40%</span></div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div><span class="text-sm">Qurilish — 25%</span></div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div><span class="text-sm">Tekstil — 19%</span></div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div><span class="text-sm">Boshqalar — 16%</span></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title">Eng ko'p buyurtma beruvchilar</div>
+              <div id="top-buyers"></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title">Tezkor harakatlar</div>
+              <div style="display:flex;flex-direction:column;gap:0.5rem;">
+                <button class="btn-yellow" style="width:100%;justify-content:center;" onclick="showToast('Yangi buyurtma yaratildi')"><i class="fas fa-plus"></i> Yangi buyurtma</button>
+                <button style="width:100%;padding:0.7rem;border:1.5px solid var(--gray2);border-radius:10px;cursor:pointer;font-family:Inter,sans-serif;font-size:0.88rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:0.5rem;" onclick="showToast('Hisobot yuklanmoqda...')"><i class="fas fa-download"></i> Hisobot yuklash</button>
+                <button style="width:100%;padding:0.7rem;border:1.5px solid var(--gray2);border-radius:10px;cursor:pointer;font-family:Inter,sans-serif;font-size:0.88rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:0.5rem;" onclick="navigate('catalog',document.querySelectorAll('.nav-item')[1])"><i class="fas fa-search"></i> Mahsulot qidirish</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDERS PAGE -->
+      <div id="view-orders" style="display:none;">
+        <h1 class="page-title">Buyurtmalar</h1>
+        <p class="page-sub">Barcha buyurtmalarni boshqarish</p>
+        <div style="display:flex;gap:0.75rem;margin-bottom:1.25rem;flex-wrap:wrap;">
+          <div style="padding:0.5rem 1rem;background:var(--yellow);border-radius:8px;font-size:0.82rem;font-weight:700;cursor:pointer;">Barchasi (1,284)</div>
+          <div style="padding:0.5rem 1rem;background:white;border-radius:8px;font-size:0.82rem;font-weight:600;cursor:pointer;border:1.5px solid var(--gray2);" onclick="showToast('Yangi: 48 ta')">Yangi (48)</div>
+          <div style="padding:0.5rem 1rem;background:white;border-radius:8px;font-size:0.82rem;font-weight:600;cursor:pointer;border:1.5px solid var(--gray2);" onclick="showToast('Jarayonda: 124 ta')">Jarayonda (124)</div>
+          <div style="padding:0.5rem 1rem;background:white;border-radius:8px;font-size:0.82rem;font-weight:600;cursor:pointer;border:1.5px solid var(--gray2);" onclick="showToast('Yetkazildi: 1,080 ta')">Yetkazildi (1,080)</div>
+          <div style="padding:0.5rem 1rem;background:white;border-radius:8px;font-size:0.82rem;font-weight:600;cursor:pointer;border:1.5px solid var(--gray2);" onclick="showToast('Bekor: 32 ta')">Bekor (32)</div>
+        </div>
+        <div class="chart-card">
+          <table class="orders-table" style="width:100%">
+            <thead><tr><th>#ID</th><th>Sana</th><th>Mijoz</th><th>Mahsulotlar</th><th>Summa</th><th>To'lov</th><th>Holat</th><th></th></tr></thead>
+            <tbody id="orders-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CHAT PAGE -->
+      <div id="view-chat" style="display:none;">
+        <h1 class="page-title">Xabarlar</h1>
+        <p class="page-sub">Yetkazib beruvchilar va mijozlar bilan muloqot</p>
+        <div class="chat-layout">
+          <div class="chat-list">
+            <div class="chat-list-header">
+              <h3>Suhbatlar</h3>
+              <div class="chat-search"><i class="fas fa-search" style="color:var(--text-light)"></i><input type="text" placeholder="Qidirish..."></div>
+            </div>
+            <div class="chat-items" id="chat-list"></div>
+          </div>
+          <div class="chat-window">
+            <div class="chat-window-header">
+              <div class="chat-avatar" style="background:#3182CE;width:38px;height:38px;" id="active-chat-avatar">TF</div>
+              <div>
+                <div style="font-weight:700;font-size:0.9rem;" id="active-chat-name">TashkentFood LLC</div>
+                <div style="font-size:0.75rem;color:var(--text-light);display:flex;align-items:center;gap:4px;"><span class="status"></span> Onlayn</div>
+              </div>
+              <div style="margin-left:auto;display:flex;gap:0.5rem;">
+                <div class="icon-btn" onclick="showToast('Video qo\'ng\'iroq')"><i class="fas fa-video"></i></div>
+                <div class="icon-btn" onclick="showToast('Qo\'ng\'iroq')"><i class="fas fa-phone"></i></div>
+                <div class="icon-btn" onclick="showToast('Buyurtma ko\'rish')"><i class="fas fa-file-alt"></i></div>
+              </div>
+            </div>
+            <div class="messages-area" id="messages-area"></div>
+            <div class="chat-input-area">
+              <div class="icon-btn" onclick="showToast('Fayl biriktirish')"><i class="fas fa-paperclip"></i></div>
+              <input class="chat-input" type="text" placeholder="Xabar yozing..." id="chat-input" onkeydown="if(event.key==='Enter')sendMessage()">
+              <button class="send-btn" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COURIER PAGE -->
+      <div id="view-courier" style="display:none;">
+        <h1 class="page-title">Kuryer Paneli</h1>
+        <p class="page-sub">Yetkazib berish jarayonini boshqarish</p>
+        <div class="stats-row" style="grid-template-columns:repeat(4,1fr)">
+          <div class="stat-card"><div class="stat-icon yellow"><i class="fas fa-box"></i></div><div class="stat-value">28</div><div class="stat-label">Bugun yetkazish</div></div>
+          <div class="stat-card"><div class="stat-icon green"><i class="fas fa-check-circle"></i></div><div class="stat-value">19</div><div class="stat-label">Yetkazildi</div></div>
+          <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-route"></i></div><div class="stat-value">142 km</div><div class="stat-label">Bosib o'tilgan</div></div>
+          <div class="stat-card"><div class="stat-icon red"><i class="fas fa-exclamation-triangle"></i></div><div class="stat-value">3</div><div class="stat-label">Muammo bor</div></div>
+        </div>
+        <div class="courier-layout">
+          <div class="courier-panel" id="courier-list"></div>
+          <div class="map-container">
+            <div class="map-placeholder">
+              <div class="map-grid"></div>
+              <!-- Roads -->
+              <div class="map-road-h" style="top:30%;left:0;right:0;"></div>
+              <div class="map-road-h" style="top:55%;left:0;right:0;"></div>
+              <div class="map-road-h" style="top:75%;left:0;right:0;"></div>
+              <div class="map-road-v" style="left:25%;top:0;bottom:0;"></div>
+              <div class="map-road-v" style="left:55%;top:0;bottom:0;"></div>
+              <div class="map-road-v" style="left:75%;top:0;bottom:0;"></div>
+              <!-- Pins -->
+              <div class="map-pin" style="top:25%;left:20%;"><div class="pin-icon" style="background:var(--green);"><i class="fas fa-check" style="color:white;font-size:0.75rem;"></i></div><div class="pin-label">Yetkazildi</div></div>
+              <div class="map-pin" style="top:45%;left:50%;"><div class="pin-icon" style="background:var(--yellow);"><i class="fas fa-box" style="color:var(--dark);font-size:0.75rem;"></i></div><div class="pin-label">#10283</div></div>
+              <div class="map-pin" style="top:65%;left:70%;"><div class="pin-icon" style="background:var(--red);"><i class="fas fa-exclamation" style="color:white;font-size:0.75rem;"></i></div><div class="pin-label">Shoshilinch</div></div>
+              <div class="map-pin" style="top:20%;left:65%;"><div class="pin-icon" style="background:var(--blue);"><i class="fas fa-clock" style="color:white;font-size:0.75rem;"></i></div><div class="pin-label">#10282</div></div>
+              <!-- Courier -->
+              <div class="courier-icon" style="top:38%;left:38%;"><i class="fas fa-truck" style="color:var(--dark);font-size:1rem;"></i></div>
+              <!-- Scale -->
+              <div style="position:absolute;bottom:1rem;left:1rem;background:white;padding:0.5rem 0.75rem;border-radius:8px;font-size:0.72rem;font-weight:600;box-shadow:var(--shadow);">📍 Toshkent shahar</div>
+              <div style="position:absolute;bottom:1rem;right:1rem;background:white;padding:0.5rem 0.75rem;border-radius:8px;font-size:0.72rem;box-shadow:var(--shadow);display:flex;align-items:center;gap:0.5rem;">
+                <i class="fas fa-expand" style="cursor:pointer;" onclick="showToast('To\'liq ekran')"></i>
+                <i class="fas fa-crosshairs" style="cursor:pointer;" onclick="showToast('Joylashuvni aniqlash')"></i>
+                <i class="fas fa-layer-group" style="cursor:pointer;" onclick="showToast('Qatlam tanlash')"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-body -->
+  </div><!-- /main-content -->
+</div><!-- /app-layout -->
+</div><!-- /app -->
+
+<script>
+// ===== DATA =====
+const products = [
+  { id:1, name:'Premium Un', company:'TashkentFood LLC', price:'45,000', unit:'kg', moq:'500 kg', badge:'hot', badgeType:'hot', img:'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=300&q=80', cat:'oziq', rating:4.8 },
+  { id:2, name:'Oshqovoq moyi', company:'UzOil Group', price:'28,000', unit:'l', moq:'100 l', badge:'new', badgeType:'new', img:'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=300&q=80', cat:'oziq', rating:4.5 },
+  { id:3, name:'Oltin shakar', company:'SugarTrade', price:'12,500', unit:'kg', moq:'1000 kg', badge:'TOP', badgeType:'', img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300&q=80', cat:'oziq', rating:4.7 },
+  { id:4, name:'Plastik konteyner', company:'UzPack', price:'8,900', unit:'dona', moq:'500 dona', badge:'new', badgeType:'new', img:'https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=300&q=80', cat:'kimyo', rating:4.3 },
+  { id:5, name:'Tsement M400', company:'UzBuild', price:'52,000', unit:'qop', moq:'100 qop', badge:'hot', badgeType:'hot', img:'https://images.unsplash.com/photo-1565117931115-a5c0e1a4de66?w=300&q=80', cat:'qurilish', rating:4.6 },
+  { id:6, name:'Ipak mato', company:'UzSilk', price:'95,000', unit:'m', moq:'50 m', badge:'TOP', badgeType:'', img:'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=300&q=80', cat:'tekstil', rating:4.9 },
+  { id:7, name:'Makaron', company:'Pasta UZ', price:'7,500', unit:'kg', moq:'2000 kg', badge:'', badgeType:'', img:'https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?w=300&q=80', cat:'oziq', rating:4.4 },
+  { id:8, name:'Tuxum (latok)', company:'FermerPlus', price:'18,000', unit:'dona', moq:'1000 dona', badge:'new', badgeType:'new', img:'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=300&q=80', cat:'oziq', rating:4.6 },
+];
+
+const chatContacts = [
+  { id:1, name:'TashkentFood LLC', preview:'Buyurtma tasdiqlandi ✓', time:'14:23', unread:3, color:'#3182CE', initials:'TF' },
+  { id:2, name:'UzBuild Group', preview:'Narx bo\'yicha kelishamiz', time:'12:05', unread:0, color:'#E53E3E', initials:'UB' },
+  { id:3, name:'AgroUz', preview:'Fayl yuborildi 📎', time:'09:41', unread:1, color:'#38A169', initials:'AU' },
+  { id:4, name:'SugarTrade', preview:'Raxmat!', time:'Kecha', unread:0, color:'#DD6B20', initials:'ST' },
+  { id:5, name:'ChemPro LLC', preview:'Yangi mahsulot bor', time:'2 kun', unread:0, color:'#805AD5', initials:'CP' },
+];
+
+const messages = [
+  { mine:false, text:'Salom! Buyurtma #10283 bo\'yicha qo\'shimcha ma\'lumot berolasizmi?', time:'14:10' },
+  { mine:true, text:'Albatta! Buyurtmangiz hozirda jarayonda. Bugun kechgacha yetkazamiz.', time:'14:12' },
+  { mine:false, text:'Yaxshi. Narx bo\'yicha savdo qilish mumkinmi? 10 tonna uchun?', time:'14:15' },
+  { mine:true, text:'Ha, albatta! 10 tonna va undan ko\'p uchun 5% chegirma beramiz. To\'liq katalogni yuboraymi?', time:'14:18' },
+  { mine:false, text:'Iltimos, katalogni yuboring. Shuningdek yetkazib berish muddatlari qancha?', time:'14:20' },
+  { mine:true, text:'Toshkent bo\'ylab 1-2 kun, viloyatlarga 3-5 kun. Katalogni hozir WhatsApp ga yuboraman.', time:'14:22' },
+];
+
+const deliveries = [
+  { id:'#10283', addr:'Chilonzor, 7-mavze, 45-uy', customer:'BuildPro LLC', weight:'250 kg', time:'14:00-16:00', status:'active', urgent:false, done:false },
+  { id:'#10285', addr:'Yunusobod, Amir Temur 108', customer:'Mirzo Food', weight:'80 kg', time:'16:00-18:00', status:'pending', urgent:true, done:false },
+  { id:'#10280', addr:'Shayxontohur, Beruniy 12', customer:'AgroFarm', weight:'500 kg', time:'10:00-12:00', status:'done', urgent:false, done:true },
+  { id:'#10278', addr:'Sergeli, Bunyodkor 33', customer:'Tex Trade', weight:'150 kg', time:'12:00-14:00', status:'done', urgent:false, done:true },
+];
+
+const orders = [
+  { id:'#10284', date:'15.12.2024', customer:'Mirzo Food', products:'Un (50kg × 20)', total:'2,500,000', payment:'Naqd', status:'delivered' },
+  { id:'#10283', date:'15.12.2024', customer:'BuildPro', products:'Tsement (100 qop)', total:'8,400,000', payment:'Karta', status:'pending' },
+  { id:'#10282', date:'14.12.2024', customer:'Sarvar LLC', products:'Shakar (1 tonna)', total:'5,200,000', payment:'Nasiya', status:'processing' },
+  { id:'#10281', date:'14.12.2024', customer:'Tex Trade', products:'Mato (500m)', total:'12,000,000', payment:'Bank', status:'delivered' },
+  { id:'#10280', date:'13.12.2024', customer:'AgroFarm', products:'O\'g\'it (200kg)', total:'3,800,000', payment:'Naqd', status:'cancelled' },
+  { id:'#10279', date:'13.12.2024', customer:'ChemPro', products:'Kimyoviy eritma', total:'6,100,000', payment:'Bank', status:'delivered' },
+];
+
+// ===== RENDER =====
+function renderProductCard(p) {
+  return `<div class="product-card" onclick="showProductModal(${p.id})">
+    <div class="product-img">
+      <img src="${p.img}" alt="${p.name}" loading="lazy">
+      ${p.badge ? `<span class="product-badge ${p.badgeType}">${p.badge}</span>` : ''}
+    </div>
+    <div class="product-info">
+      <div class="product-name">${p.name}</div>
+      <div class="product-company"><i class="fas fa-building" style="font-size:0.7rem"></i> ${p.company}</div>
+      <div style="display:flex;align-items:center;gap:3px;margin-bottom:4px;">
+        ${'⭐'.repeat(Math.floor(p.rating))} <span style="font-size:0.72rem;color:var(--text-light)">${p.rating}</span>
+      </div>
+      <div class="product-price">${p.price} so'm <span>/ ${p.unit}</span></div>
+      <div class="product-footer">
+        <div class="product-moq">MOQ: ${p.moq}</div>
+        <button class="add-to-cart" onclick="event.stopPropagation();addToCart('${p.name}')"><i class="fas fa-plus" style="font-size:0.75rem"></i></button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderProducts() {
+  document.getElementById('home-products').innerHTML = products.map(renderProductCard).join('');
+  document.getElementById('catalog-products').innerHTML = products.map(renderProductCard).join('');
+}
+
+function renderBarChart() {
+  const months = ['Yan','Feb','Mar','Apr','May','Iyn','Iyl','Avg','Sen','Okt','Noy','Dek'];
+  const vals = [42,58,67,51,72,88,95,84,76,91,105,98];
+  const max = Math.max(...vals);
+  document.getElementById('bar-chart').innerHTML = months.map((m,i) => `
+    <div class="bar-group">
+      <div class="bar-val">${vals[i]}M</div>
+      <div class="bar" style="height:${(vals[i]/max)*160}px" title="${m}: ${vals[i]}M"></div>
+      <div class="bar-label">${m}</div>
+    </div>`).join('');
+}
+
+function renderTopBuyers() {
+  const buyers = [
+    {name:'Mirzo Food',amount:'24.5M',pct:85},
+    {name:'BuildPro',amount:'18.2M',pct:63},
+    {name:'AgroFarm',amount:'14.8M',pct:51},
+    {name:'Tex Trade',amount:'11.3M',pct:39},
+  ];
+  document.getElementById('top-buyers').innerHTML = buyers.map(b => `
+    <div style="margin-bottom:0.875rem;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <span style="font-size:0.8rem;font-weight:600">${b.name}</span>
+        <span style="font-size:0.8rem;color:var(--text-light)">${b.amount}</span>
+      </div>
+      <div style="height:6px;background:var(--gray2);border-radius:3px;overflow:hidden;">
+        <div style="height:100%;width:${b.pct}%;background:var(--yellow);border-radius:3px;transition:width 0.5s"></div>
+      </div>
+    </div>`).join('');
+}
+
+function renderChatList() {
+  document.getElementById('chat-list').innerHTML = chatContacts.map((c,i) => `
+    <div class="chat-item ${i===0?'active':''}" onclick="selectChat(${i})">
+      <div class="chat-avatar" style="background:${c.color}">${c.initials}</div>
+      <div class="chat-info">
+        <div class="chat-name">${c.name}</div>
+        <div class="chat-preview">${c.preview}</div>
+      </div>
+      <div class="chat-meta">
+        <div class="chat-time">${c.time}</div>
+        ${c.unread ? `<div class="chat-unread">${c.unread}</div>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+function renderMessages() {
+  document.getElementById('messages-area').innerHTML = messages.map(m => `
+    <div class="msg ${m.mine?'mine':''}">
+      ${!m.mine ? `<div class="msg-avatar" style="background:#3182CE">TF</div>` : ''}
+      <div>
+        <div class="msg-bubble">${m.text}</div>
+        <div class="msg-time">${m.time}</div>
+      </div>
+      ${m.mine ? `<div class="msg-avatar" style="background:var(--yellow);color:var(--dark)">AK</div>` : ''}
+    </div>`).join('');
+  const ma = document.getElementById('messages-area');
+  ma.scrollTop = ma.scrollHeight;
+}
+
+function renderCourierList() {
+  document.getElementById('courier-list').innerHTML = deliveries.map(d => `
+    <div class="delivery-card ${d.urgent?'urgent':''} ${d.done?'done':''}" onclick="selectDelivery('${d.id}')">
+      <div class="delivery-header">
+        <div class="delivery-id">${d.id}</div>
+        <span class="status-badge ${d.done?'delivered':d.urgent?'cancelled':d.status==='active'?'processing':'pending'}">
+          ${d.done?'✓ Yetkazildi':d.urgent?'🔴 Shoshilinch':d.status==='active'?'⚙ Jarayonda':'⏳ Kutilmoqda'}
+        </span>
+      </div>
+      <div class="delivery-addr"><i class="fas fa-map-marker-alt" style="color:var(--yellow)"></i>${d.addr}</div>
+      <div class="delivery-addr"><i class="fas fa-building" style="color:var(--text-light)"></i>${d.customer}</div>
+      <div class="delivery-info">
+        <div class="delivery-stat"><i class="fas fa-weight-hanging"></i>${d.weight}</div>
+        <div class="delivery-stat"><i class="fas fa-clock"></i>${d.time}</div>
+        ${!d.done ? `<button style="margin-left:auto;padding:4px 12px;background:var(--yellow);border:none;border-radius:6px;font-size:0.72rem;font-weight:700;cursor:pointer;font-family:Inter,sans-serif;" onclick="event.stopPropagation();markDelivered('${d.id}')">Yetkazildi ✓</button>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+function renderOrdersTable() {
+  const statusMap = {delivered:'delivered',pending:'pending',processing:'processing',cancelled:'cancelled'};
+  const statusLabel = {delivered:'✓ Yetkazildi',pending:'⏳ Kutilmoqda',processing:'⚙ Jarayonda',cancelled:'✗ Bekor'};
+  document.getElementById('orders-table-body').innerHTML = orders.map(o => `
+    <tr>
+      <td style="font-weight:700;color:var(--yellow-dark)">${o.id}</td>
+      <td>${o.date}</td>
+      <td>${o.customer}</td>
+      <td>${o.products}</td>
+      <td style="font-weight:700">${o.total} so'm</td>
+      <td><span style="font-size:0.75rem;color:var(--text-light)">${o.payment}</span></td>
+      <td><span class="status-badge ${statusMap[o.status]}">${statusLabel[o.status]}</span></td>
+      <td>
+        <button style="padding:4px 10px;border:1.5px solid var(--gray2);border-radius:6px;font-size:0.72rem;cursor:pointer;background:white;font-family:Inter,sans-serif;" onclick="showToast('Buyurtma ${o.id} ko\\'rilmoqda')">Ko'rish</button>
+      </td>
+    </tr>`).join('');
+}
+
+// ===== INTERACTIONS =====
+function doLogin() {
+  showToast('Muvaffaqiyatli kirildi!');
+  setTimeout(() => {
+    document.getElementById('page-auth').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    renderAll();
+  }, 800);
+}
+
+function doLogout() {
+  if(confirm('Chiqmoqchimisiz?')) {
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('page-auth').style.display = 'flex';
+  }
+}
+
+function renderAll() {
+  renderProducts();
+  renderBarChart();
+  renderTopBuyers();
+  renderChatList();
+  renderMessages();
+  renderCourierList();
+  renderOrdersTable();
+}
+
+let currentView = 'home';
+function navigate(view, el) {
+  document.querySelectorAll('[id^=view-]').forEach(v => v.style.display='none');
+  document.getElementById('view-'+view).style.display = 'block';
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  currentView = view;
+}
+
+function setAuthTab(tab, el) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('auth-login').style.display = tab==='login'?'block':'none';
+  document.getElementById('auth-register').style.display = tab==='register'?'block':'none';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function addToCart(name) { showToast(`"${name}" savatchaga qo'shildi! 🛒`); }
+function filterCat(cat) {
+  document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  showToast(`Kategoriya tanlandi`);
+}
+function setView(v, el) {
+  document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  showToast(v==='grid'?'Grid ko\'rinish':'Ro\'yxat ko\'rinish');
+}
+
+function selectChat(i) {
+  document.querySelectorAll('.chat-item').forEach((c,j) => c.classList.toggle('active', i===j));
+  const c = chatContacts[i];
+  document.getElementById('active-chat-name').textContent = c.name;
+  document.getElementById('active-chat-avatar').textContent = c.initials;
+  document.getElementById('active-chat-avatar').style.background = c.color;
+}
+
+function sendMessage() {
+  const inp = document.getElementById('chat-input');
+  const text = inp.value.trim();
+  if(!text) return;
+  messages.push({mine:true, text, time: new Date().toLocaleTimeString('uz',{hour:'2-digit',minute:'2-digit'})});
+  renderMessages();
+  inp.value = '';
+  setTimeout(() => {
+    messages.push({mine:false, text:'Xabaringizni oldim. Tez orada javob beraman! 😊', time: new Date().toLocaleTimeString('uz',{hour:'2-digit',minute:'2-digit'})});
+    renderMessages();
+  }, 1200);
+}
+
+function selectDelivery(id) { showToast(`Yetkazib berish ${id} tanlandi`); }
+function markDelivered(id) {
+  const d = deliveries.find(x => x.id===id);
+  if(d) { d.done=true; d.urgent=false; renderCourierList(); showToast(`${id} yetkazildi deb belgilandi ✓`); }
+}
+
+function showProductModal(id) {
+  const p = id ? products.find(x=>x.id===id) : products[0];
+  if(!p) return;
+  document.getElementById('modal-title').textContent = p.name;
+  document.getElementById('modal-body').innerHTML = `
+    <img src="${p.img}" style="width:100%;height:200px;object-fit:cover;border-radius:12px;margin-bottom:1rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+      <div>
+        <div style="font-size:1.4rem;font-weight:800;font-family:Nunito,sans-serif;">${p.price} so'm/${p.unit}</div>
+        <div style="font-size:0.82rem;color:var(--text-light)">MOQ: ${p.moq}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:0.82rem;font-weight:600;color:var(--green)">✓ Mavjud</div>
+        <div style="font-size:0.78rem;color:var(--text-light)">${p.company}</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1rem;">
+      <div style="background:var(--gray);border-radius:10px;padding:0.75rem;text-align:center;">
+        <div style="font-size:0.72rem;color:var(--text-light)">Reyting</div>
+        <div style="font-weight:700">${p.rating} ⭐</div>
+      </div>
+      <div style="background:var(--gray);border-radius:10px;padding:0.75rem;text-align:center;">
+        <div style="font-size:0.72rem;color:var(--text-light)">Yetkazib berish</div>
+        <div style="font-weight:700">1-3 kun</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.75rem;">
+      <button class="btn-yellow" style="flex:1;justify-content:center;" onclick="addToCart('${p.name}');closeModal()"><i class="fas fa-shopping-cart"></i> Savatga</button>
+      <button style="flex:1;padding:0.7rem;border:1.5px solid var(--gray2);border-radius:10px;cursor:pointer;font-family:Inter,sans-serif;font-weight:600;font-size:0.88rem;" onclick="navigate('chat',document.querySelectorAll('.nav-item')[4]);closeModal()"><i class="fas fa-comments"></i> Muzokaralar</button>
+    </div>`;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+document.getElementById('modal').addEventListener('click', function(e) { if(e.target===this) closeModal(); });
+
+function handleSearch(val) {
+  if(val.length > 2) showToast(`"${val}" qidirilmoqda...`);
+}
+</script>
+</body>
+</html>
